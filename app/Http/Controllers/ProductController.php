@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Models\Tag;
+
 
 class ProductController extends Controller
 {
@@ -95,6 +97,20 @@ class ProductController extends Controller
     }
 
 
+   public function addTags(Request $request, Product $product)
+{
+    $tagNames = json_decode($request->tags, true) ?? [];
+
+    $tagIds = [];
+
+    foreach ($tagNames as $name) {
+        $tag = Tag::firstOrCreate(['name' => $name]);
+        $tagIds[] = $tag->id;
+    }
+
+    $product->tags()->syncWithoutDetaching($tagIds);
 
 
+    return redirect()->back()->with('success', 'Birkas veiksmīgi atjauninātas!');
+}
 }

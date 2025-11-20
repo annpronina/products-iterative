@@ -1,25 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const quantityDisplay = document.getElementById('product-quantity');
 
-    document.querySelectorAll('.quantity-btn').forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.preventDefault();
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        .getAttribute('content');
 
-            const url = this.dataset.url;
-            const token = document.querySelector('meta[name="csrf-token"]').content;
+    const quantitySpan = document.getElementById('product-quantity');
 
-            fetch(url, {
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', async () => {
+
+            const url = button.dataset.url;
+
+            const response = await fetch(url, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': token,
+                    'X-CSRF-TOKEN': csrfToken,
                     'Accept': 'application/json'
                 }
-            })
-                .then(res => res.json())
-                .then(data => {
-                    quantityDisplay.textContent = data.quantity;
-                })
-                .catch(err => console.error(err));
+            });
+
+            const data = await response.json();
+
+            // Sagaidām, ka kontrolieris atgriež { quantity: ... }
+            if (data.quantity !== undefined) {
+                quantitySpan.textContent = data.quantity;
+            }
         });
     });
+
 });
